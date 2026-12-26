@@ -324,6 +324,23 @@ async function submit(): Promise<void> {
   composerRef.value?.focus()
 }
 
+async function editMessage(message: ChatMessage): Promise<void> {
+  if (state.loading) {
+    return
+  }
+  props.controller.startEditingMessage(message.id)
+  await nextTick()
+  autoResize()
+  composerRef.value?.focus()
+}
+
+function cancelEditMessage(): void {
+  props.controller.cancelEditingMessage()
+  void nextTick(() => {
+    autoResize()
+    composerRef.value?.focus()
+  })
+}
 function onComposerKeydown(event: KeyboardEvent): void {
   if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
     event.preventDefault()
@@ -808,7 +825,17 @@ function formatTime(timestamp: number): string {
             <div v-if="message.role === 'user'" class="halo-ai-message user">
               <div class="halo-ai-bubble user">
                 <p>{{ message.content }}</p>
-                <time>{{ formatTime(message.createdAt) }}</time>
+                <div class="halo-ai-user-actions">
+                  <time>{{ formatTime(message.createdAt) }}</time>
+                  <button
+                    v-if="!state.loading"
+                    class="halo-ai-edit-message"
+                    type="button"
+                    @click="editMessage(message)"
+                  >
+                    編輯
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -1024,6 +1051,10 @@ function formatTime(timestamp: number): string {
         </div>
 
         <footer v-if="state.tab === 'edit'" class="halo-ai-composer-wrap">
+          <div v-if="state.editingMessageId" class="halo-ai-editing-banner">
+            <span>正在編輯已送出的訊息，送出後會重新產生後續回覆。</span>
+            <button type="button" @click="cancelEditMessage">取消</button>
+          </div>
           <div class="halo-ai-composer" :class="{ 'is-loading': state.loading }">
             <textarea
               ref="composerRef"
@@ -1056,8 +1087,8 @@ function formatTime(timestamp: number): string {
               class="halo-ai-send-button"
               type="button"
               :disabled="!canSend"
-              aria-label="傳送"
-              title="傳送"
+              :aria-label="state.editingMessageId ? '更新並重新送出' : '傳送'"
+              :title="state.editingMessageId ? '更新並重新送出' : '傳送'"
               @click="submit"
             >
               <ArrowUpIcon />
@@ -2222,6 +2253,33 @@ function formatTime(timestamp: number): string {
   box-shadow: 0 6px 16px rgba(79, 70, 229, 0.2);
 }
 
+.halo-ai-user-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.halo-ai-user-actions time {
+  margin-top: 0;
+}
+
+.halo-ai-edit-message {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 9.5px;
+  line-height: 1.2;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.halo-ai-edit-message:hover {
+  color: #ffffff;
+}
 .halo-ai-bubble.user time {
   color: rgba(255, 255, 255, 0.68);
 }
@@ -2523,6 +2581,31 @@ function formatTime(timestamp: number): string {
   cursor: pointer;
 }
 
+.halo-ai-editing-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 7px 9px;
+  border: 1px solid rgba(85, 82, 232, 0.2);
+  border-radius: 10px;
+  background: var(--hai-brand-lighter);
+  color: var(--hai-brand-strong);
+  font-size: 10.5px;
+  line-height: 1.4;
+}
+
+.halo-ai-editing-banner button {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--hai-muted);
+  font-size: 10px;
+  cursor: pointer;
+  text-decoration: underline;
+}
 .halo-ai-composer-wrap {
   padding: 10px 12px 11px;
   border-top: 1px solid var(--hai-line);

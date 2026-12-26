@@ -97,6 +97,7 @@ export class AiAssistantController {
     messages: [],
     loading: false,
     draft: '',
+    editingMessageId: null,
     autoApply: readAutoApplyPreference(),
     liveWriting: readLiveWritingPreference(),
     liveChars: 0,
@@ -268,6 +269,25 @@ export class AiAssistantController {
     }
   }
 
+  startEditingMessage(messageId: string): void {
+    if (this.state.loading) {
+      return
+    }
+    const message = this.state.messages.find(
+      (item) => item.id === messageId && item.role === 'user'
+    )
+    if (!message) {
+      return
+    }
+    this.state.editingMessageId = messageId
+    this.state.draft = message.content
+    this.state.error = null
+  }
+
+  cancelEditingMessage(): void {
+    this.state.editingMessageId = null
+    this.state.draft = ''
+  }
   async sendMessage(override?: string): Promise<void> {
     if (this.state.loading) {
       return
@@ -287,6 +307,15 @@ export class AiAssistantController {
     const documentBeforeHtml = this.editor.getHTML()
     const documentText = htmlToPlainText(documentBeforeHtml)
     const streamDocument = scope === 'document' && this.shouldStreamDocument(instruction, documentText.length)
+    if (override === undefined && this.state.editingMessageId) {
+      const editIndex = this.state.messages.findIndex(
+        (message) => message.id === this.state.editingMessageId
+      )
+      if (editIndex >= 0) {
+        this.state.messages.splice(editIndex)
+      }
+    }
+    this.state.editingMessageId = null
     const history: ChatTurn[] = this.state.messages
       .filter((message) => !message.isError)
       .slice(-8)

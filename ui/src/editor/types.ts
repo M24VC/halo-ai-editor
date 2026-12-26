@@ -160,6 +160,7 @@ export interface AssistantState {
   messages: ChatMessage[]
   loading: boolean
   draft: string
+  editingMessageId: string | null
   autoApply: boolean
   liveWriting: boolean
   liveChars: number
