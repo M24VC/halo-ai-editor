@@ -1,0 +1,128 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: halo-ai-editor-settings
+spec:
+  forms:
+    - group: ai
+      label: AI Foundation 語言模型
+      formSchema:
+        - $formkit: checkbox
+          label: 啟用 AI 編輯助手
+          name: enabled
+          id: ai_enabled
+          value: true
+          help: 需要先安裝並啟用 Halo 官方 AI Foundation 外掛，並在其中完成供應商與語言模型設定。
+        - $formkit: aiModelSelector
+          if: "$get(ai_enabled).value === true"
+          label: 語言模型
+          name: modelName
+          modelType: language
+          available: true
+          clearable: true
+          placeholder: 請選擇語言模型
+          help: 留空時使用 AI Foundation 的預設語言模型。此處儲存的是 AI Foundation 的 AiModel 資源名稱，供應商與 API Key 由 AI Foundation 統一管理。
+        - $formkit: number
+          if: "$get(ai_enabled).value === true"
+          label: 溫度
+          name: temperature
+          value: 0.4
+          step: 0.1
+          validation: number|min:0|max:2
+          help: 數值越低越穩定；修改文章建議使用 0.2 到 0.7。實際參數會由 AI Foundation 依模型設定映射。
+        - $formkit: number
+          if: "$get(ai_enabled).value === true"
+          label: 最大回覆 Token
+          name: maxTokens
+          value: 4096
+          validation: number|min:256|max:32768
+        - $formkit: number
+          if: "$get(ai_enabled).value === true"
+          label: 請求逾時（秒）
+          name: timeoutSeconds
+          value: 90
+          validation: number|min:10|max:300
+    - group: behavior
+      label: 編輯行為
+      formSchema:
+        - $formkit: textarea
+          label: 自訂系統提示詞
+          name: systemPrompt
+          rows: 5
+          value: ""
+          help: 留空時使用內建的繁體中文編輯助手提示詞。無論如何設定，外掛都會保留結構化輸出格式與安全限制。
+        - $formkit: number
+          label: 全文最大字元數
+          name: maxDocumentChars
+          value: 30000
+          validation: number|min:1000|max:200000
+          help: 全文編輯時允許送入 AI 的最大文章 HTML 長度；超過時請改用選取段落。
+        - $formkit: number
+          label: 選取段落最大字元數
+          name: maxSelectionChars
+          value: 8000
+          validation: number|min:200|max:50000
+        - $formkit: checkbox
+          label: 允許 AI 修改整篇文章
+          name: allowFullDocumentEdit
+          value: true
+          help: 關閉後，AI 只能修改使用者明確選取的段落。
+    - group: cover
+      label: 封面圖生成
+      formSchema:
+        - $formkit: checkbox
+          label: 啟用封面圖生成
+          name: enabled
+          id: cover_enabled
+          value: true
+          help: 使用 AI Foundation 的圖片生成模型，依文章標題、內容與描述產生封面圖。此功能需要 AI Foundation 中至少有一個支援文字生成圖片的模型。
+        - $formkit: aiModelSelector
+          if: "$get(cover_enabled).value === true"
+          label: 圖片生成模型
+          name: modelName
+          modelType: image-generation
+          available: true
+          clearable: true
+          placeholder: 請選擇圖片生成模型
+          help: 留空時使用 AI Foundation 的預設圖片生成模型。供應商 API Key 與模型能力由 AI Foundation 管理。
+        - $formkit: select
+          if: "$get(cover_enabled).value === true"
+          label: 預設風格
+          name: defaultStyle
+          value: auto
+          options:
+            - label: 自動判斷（依文章主題）
+              value: auto
+            - label: 編輯雜誌感
+              value: editorial
+            - label: 極簡留白
+              value: minimal
+            - label: 精緻插畫
+              value: illustration
+            - label: 寫實攝影
+              value: photography
+            - label: 現代科技
+              value: tech
+        - $formkit: select
+          if: "$get(cover_enabled).value === true"
+          label: 預設圖片比例
+          name: defaultAspectRatio
+          value: "16:9"
+          options:
+            - label: 16:9（推薦，最適合文章封面）
+              value: "16:9"
+            - label: 4:3
+              value: "4:3"
+            - label: 1:1
+              value: "1:1"
+            - label: 3:4（直幅）
+              value: "3:4"
+            - label: 21:9（超寬幅）
+              value: "21:9"
+        - $formkit: number
+          if: "$get(cover_enabled).value === true"
+          label: 封面生成逾時（秒）
+          name: timeoutSeconds
+          value: 150
+          validation: number|min:30|max:300
+          help: 圖片生成通常比文字回覆久；若模型較慢，可調高此值。

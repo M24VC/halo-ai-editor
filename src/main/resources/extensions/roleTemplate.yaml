@@ -1,0 +1,26 @@
+apiVersion: v1alpha1
+kind: Role
+metadata:
+  name: role-template-halo-ai-editor-use
+  labels:
+    halo.run/role-template: "true"
+    halo.run/hidden: "true"
+    rbac.authorization.halo.run/aggregate-to-role-template-manage-posts: "true"
+    rbac.authorization.halo.run/aggregate-to-role-template-manage-singlepages: "true"
+  annotations:
+    rbac.authorization.halo.run/module: "Halo AI 編輯助手"
+    rbac.authorization.halo.run/display-name: "使用 AI 編輯助手"
+    rbac.authorization.halo.run/description: "允許在文章與頁面編輯器中使用 AI 編輯助手與封面圖生成功能。"
+rules:
+  - apiGroups: [ "console.api.halo-ai-editor.halo.run" ]
+    resources: [ "assistant", "cover" ]
+    verbs: [ "get", "create" ]
+  - nonResourceURLs:
+      - "/apis/console.api.halo-ai-editor.halo.run/v1alpha1/assistant/-/status"
+    verbs: [ "get" ]
+  - nonResourceURLs:
+      - "/apis/console.api.halo-ai-editor.halo.run/v1alpha1/assistant/-/chat"
+      - "/apis/console.api.halo-ai-editor.halo.run/v1alpha1/assistant/-/stream"
+      - "/apis/console.api.halo-ai-editor.halo.run/v1alpha1/cover/-/generate"
+    verbs: [ "create" ]
+
